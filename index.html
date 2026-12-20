@@ -313,6 +313,7 @@ try {
   if (!savedPhotos || typeof savedPhotos !== "object" || Array.isArray(savedPhotos)) savedPhotos = {};
 } catch (error) {
   savedPhotos = {};
+  notify("Il browser non consente di ripristinare le foto salvate localmente.");
 }
 
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
@@ -487,7 +488,7 @@ function attachUploadHandlers(slide) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (!file.type.startsWith("image/")) { notify("Seleziona un file immagine."); return; }
-      if (file.size > 2 * 1024 * 1024) { notify("Immagine troppo grande: scegli un file fino a 2 MB."); return; }
+      if (file.size > 12 * 1024 * 1024) { notify("Immagine troppo grande: scegli un file fino a 12 MB."); return; }
       const reader = new FileReader();
       reader.onerror = () => notify("Non è stato possibile leggere questa immagine.");
       reader.onload = () => {
