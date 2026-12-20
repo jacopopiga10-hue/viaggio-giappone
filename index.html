@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2e9">
+<meta name="description" content="Itinerario interattivo di 20 giorni in Giappone, dal 15 luglio al 3 agosto.">
+<title>Giappone — Atlante di viaggio</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f5f2e9;
+  --paper-2: #fffdf7;
+  --ink: #20201e;
+  --muted: #716f68;
+  --red: #c23a2b;
+  --gold: #b28a43;
+  --teal: #167c7d;
+  --line: rgba(32,32,30,.15);
+  --shadow: 0 24px 70px rgba(34,30,22,.13);
+  --slide-duration: 720ms;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(178,138,67,.09), transparent 32rem),
+    radial-gradient(ellipse at 10% 85%, rgba(22,124,125,.055), transparent 28rem),
+    var(--paper);
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+body::before {
+  content: ""; pointer-events: none; position: fixed; inset: 0; z-index: 0;
+  opacity: .14; background-image: radial-gradient(#8e826b .55px, transparent .55px);
+  background-size: 7px 7px; mix-blend-mode: multiply;
+}
+button, input { font: inherit; }
+button { color: inherit; }
+.app { min-height: 100vh; position: relative; z-index: 1; display: flex; flex-direction: column; }
+.topbar {
+  min-height: 64px; padding: 14px clamp(18px,4vw,60px); display: flex;
+  align-items: center; justify-content: space-between; gap: 18px;
+  border-bottom: 1px solid var(--line); background: rgba(245,242,233,.82);
+  backdrop-filter: blur(14px); position: relative; z-index: 5;
+}
+.brand { display:flex; align-items:center; gap:11px; font-size:.78rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.brand-mark { width:21px; height:21px; border:2px solid var(--red); border-radius:50%; position:relative; }
+.brand-mark::after { content:""; position:absolute; width:7px; height:7px; background:var(--red); border-radius:50%; inset:5px; }
+.top-actions { display:flex; align-items:center; gap:9px; }
+.quiet-btn, .nav-btn, .primary-btn {
+  border:1px solid var(--line); background:rgba(255,253,247,.76); padding:10px 14px;
+  border-radius:999px; cursor:pointer; transition:transform .2s, background .2s, border-color .2s;
+}
+.quiet-btn:hover, .nav-btn:hover { transform:translateY(-2px); border-color:var(--gold); }
+.quiet-btn { font-size:.78rem; font-weight:700; }
+.counter { font-variant-numeric:tabular-nums; min-width:62px; color:var(--muted); font-size:.82rem; text-align:center; }
+.counter strong { color:var(--ink); }
+.stage-wrap { flex:1; display:grid; place-items:center; padding: clamp(16px,3vw,34px) clamp(12px,4vw,64px) 18px; perspective:1400px; overflow:hidden; }
+.stage { position:relative; width:min(1320px,100%); min-height:min(760px, calc(100vh - 155px)); transform-style:preserve-3d; }
+.slide {
+  --accent: var(--red);
+  position:absolute; inset:0; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(290px,.92fr);
+  gap:clamp(24px,4vw,64px); align-items:center; padding:clamp(24px,5vw,74px);
+  background:rgba(255,253,247,.9); border:1px solid rgba(255,255,255,.82);
+  box-shadow:var(--shadow); border-radius:8px; overflow:auto;
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateZ(-150px) rotateY(-11deg) scale(.96);
+  transform-style:preserve-3d; transition:opacity var(--slide-duration), transform var(--slide-duration), visibility var(--slide-duration);
+}
+.slide::before { content:""; position:absolute; top:0; left:0; width:7px; height:100%; background:var(--accent); }
+.slide.active { position:relative; opacity:1; visibility:visible; pointer-events:auto; transform:translateZ(0) rotateY(0) scale(1); }
+.slide.exit-left { transform:translateZ(-120px) rotateY(11deg) scale(.97); }
+.slide.exit-right { transform:translateZ(-120px) rotateY(-11deg) scale(.97); }
+.slide[data-tone="okinawa"] { --accent:var(--teal); }
+.copy { min-width:0; position:relative; z-index:1; }
+.eyebrow { color:var(--accent); font-size:.72rem; letter-spacing:.2em; font-weight:800; text-transform:uppercase; margin:0 0 15px; }
+h1,h2,h3,p { margin-top:0; }
+.title { max-width:790px; margin:0 0 20px; font-family: Georgia, "Times New Roman", serif; font-weight:500; line-height:.98; letter-spacing:-.045em; font-size:clamp(2.4rem,5.1vw,5.35rem); }
+.subtitle { max-width:650px; color:var(--muted); font-family:Georgia,serif; font-size:clamp(1.05rem,1.65vw,1.42rem); line-height:1.55; }
+.rule { width:74px; height:2px; margin:25px 0; background:var(--gold); }
+.day-meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:24px 0 0; }
+.pill { font-size:.7rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; padding:8px 11px; border:1px solid var(--line); border-radius:999px; color:var(--muted); }
+.photo-card {
+  min-height:350px; height:min(62vh,550px); position:relative; overflow:hidden; display:grid; place-items:center;
+  border:1px solid rgba(32,32,30,.18); border-radius:5px; background:
+    linear-gradient(135deg,rgba(194,58,43,.08),transparent 44%),
+    linear-gradient(35deg,rgba(178,138,67,.11),transparent 48%),#eee9dc;
+  transform-style:preserve-3d; box-shadow:12px 16px 0 rgba(32,32,30,.035);
+  transition:transform .16s ease-out,box-shadow .3s;
+}
+.photo-card::before,.photo-card::after { content:""; position:absolute; border:1px solid rgba(178,138,67,.55); pointer-events:none; }
+.photo-card::before { inset:12px; }
+.photo-card::after { width:85px;height:85px;right:24px;top:24px;border-width:1px 1px 0 0; }
+.photo-card.has-photo { background-size:cover; background-position:center; }
+.photo-card.has-photo .photo-prompt,.photo-card.has-photo .photo-caption { background:rgba(255,253,247,.86); backdrop-filter:blur(8px); }
+.photo-placeholder { position:relative; z-index:1; text-align:center; width:min(78%,380px); transform:translateZ(28px); }
+.photo-symbol { display:block; font-size:2rem; color:var(--accent); margin-bottom:18px; }
+.photo-prompt { display:inline-block; padding:9px 12px; border:1px solid rgba(32,32,30,.16); color:var(--muted); text-transform:uppercase; font-weight:800; letter-spacing:.13em; font-size:.65rem; line-height:1.55; }
+.photo-caption { position:absolute; z-index:2; left:28px; bottom:27px; padding:9px 12px; font-family:Georgia,serif; font-size:.86rem; max-width:70%; }
+.photo-upload { position:absolute; z-index:3; top:25px; left:26px; }
+.photo-upload input { display:none; }
+.upload-label { display:inline-flex; align-items:center; gap:7px; padding:8px 11px; color:var(--ink); background:rgba(255,253,247,.86); border:1px solid var(--line); border-radius:999px; cursor:pointer; font-size:.7rem; font-weight:750; }
+.upload-label:hover { border-color:var(--accent); }
+.cost-strip { display:flex; gap:10px; margin-top:26px; flex-wrap:wrap; }
+.cost-chip { border-left:2px solid var(--gold); padding:5px 13px; }
+.cost-chip span { display:block; font-size:.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-bottom:4px; }
+.cost-chip strong { font-size:1.04rem; font-variant-numeric:tabular-nums; }
+.timeline {
+  display:flex; gap:6px; justify-content:center; padding:6px 12px 15px; overflow-x:auto;
+  scrollbar-width:thin; max-width:min(1100px,100%); margin:0 auto;
+}
+.timeline button { flex:0 0 auto; width:26px;height:26px;border:1px solid var(--line);background:rgba(255,253,247,.7);border-radius:50%;font-size:.63rem;cursor:pointer;color:var(--muted);transition:.2s; }
+.timeline button:hover,.timeline button[aria-current="step"] { color:#fff;background:var(--red);border-color:var(--red);transform:translateY(-3px); }
+.timeline button[data-tone="okinawa"][aria-current="step"] { background:var(--teal);border-color:var(--teal); }
+.bottom-nav { display:flex; align-items:center; justify-content:space-between; width:min(1320px,100%); margin:0 auto; padding:0 clamp(12px,4vw,64px) 22px; }
+.nav-group { display:flex; align-items:center; gap:10px; }
+.nav-btn { width:43px;height:43px;padding:0;display:grid;place-items:center;font-size:1.15rem; }
+.nav-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+.keyboard-hint { color:var(--muted); font-size:.7rem; }
+.primary-btn { background:var(--red); color:white; border-color:var(--red); padding:14px 22px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; box-shadow:0 8px 18px rgba(194,58,43,.18); }
+.primary-btn:hover { background:#a92d22;transform:translateY(-2px); }
+.cover { grid-template-columns:1.1fr .9fr; }
+.cover .title { font-size:clamp(3.2rem,7vw,7.5rem); }
+.cover .photo-card { min-height:390px; }
+.cover-stamp { display:inline-grid; place-items:center; border:1px solid var(--red); color:var(--red); width:74px;height:74px;border-radius:50%;font-family:Georgia,serif;font-size:.7rem;line-height:1.2;text-align:center;transform:rotate(-12deg);margin:0 0 22px; }
+.cover .primary-btn { margin-top:20px; }
+.price-slide { grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr); }
+.price-slide .title { font-size:clamp(2.1rem,4vw,4.2rem); }
+.price-slide .photo-card { height:175px;min-height:175px;margin-top:16px; }
+.budget-wrap { max-height:56vh; overflow:auto; margin:18px 0; border-top:1px solid var(--line); }
+.budget-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+.budget-table th,.budget-table td { padding:11px 9px; text-align:right; border-bottom:1px solid var(--line); vertical-align:top; }
+.budget-table th { position:sticky;top:0;background:#fffdf7;color:var(--muted);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase; }
+.budget-table th:first-child,.budget-table td:first-child { text-align:left; }
+.budget-table td:first-child { font-weight:700; }
+.budget-table tfoot td { font-weight:850; border-top:2px solid var(--ink); font-size:.86rem; }
+.budget-summary { background:#f0ecdf; border:1px solid rgba(178,138,67,.35); padding:22px; border-radius:4px; transform-style:preserve-3d; }
+.budget-summary h3 { font-family:Georgia,serif;font-size:1.5rem;font-weight:500;margin-bottom:5px; }
+.summary-label { font-size:.68rem;color:var(--muted);letter-spacing:.13em;text-transform:uppercase; }
+.big-number { font-family:Georgia,serif;font-size:clamp(2rem,3.8vw,3.5rem);letter-spacing:-.04em;margin:8px 0 3px; }
+.summary-line { display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 0;font-size:.78rem; }
+.summary-line strong { font-variant-numeric:tabular-nums; text-align:right; }
+.target-meter { height:6px;background:rgba(32,32,30,.13);margin:13px 0 7px;border-radius:9px;overflow:hidden; }
+.target-meter span { display:block;height:100%;width:0;background:var(--red);transition:width .5s; }
+.budget-note { font-size:.7rem;line-height:1.5;color:var(--muted);margin:14px 0 0; }
+.activity-grid { display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:22px 0 0; }
+.activity { padding:14px 15px;border:1px solid var(--line);background:rgba(255,253,247,.73);min-height:84px;transform-style:preserve-3d; }
+.activity h3 { font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:7px; }
+.activity p { font-family:Georgia,serif;font-size:.92rem;line-height:1.35;margin:0; }
+.stay-box { display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;background:rgba(178,138,67,.09);border-left:2px solid var(--gold);font-size:.78rem; }
+.stay-box strong { text-transform:uppercase;letter-spacing:.08em;font-size:.65rem;color:var(--muted);white-space:nowrap; }
+.entry { opacity:0; transform:translateY(17px) translateZ(-12px); }
+.active .entry { animation:rise .65s cubic-bezier(.2,.72,.28,1) forwards; }
+.active .entry:nth-child(2) { animation-delay:.08s; }
+.active .entry:nth-child(3) { animation-delay:.15s; }
+.active .entry:nth-child(4) { animation-delay:.22s; }
+.active .entry:nth-child(5) { animation-delay:.29s; }
+.active .entry:nth-child(6) { animation-delay:.36s; }
+@keyframes rise { to { opacity:1;transform:translateY(0) translateZ(0); } }
+.status { position:fixed;left:50%;bottom:18px;z-index:10;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 15px;border-radius:999px;font-size:.75rem;transition:.25s; }
+.status.show { opacity:1;transform:translate(-50%,0); }
+.decor { position:absolute;z-index:-1;right:8%;top:12%;width:170px;height:170px;border:1px solid rgba(178,138,67,.28);border-radius:50%;box-shadow:0 0 0 18px rgba(178,138,67,.035),0 0 0 42px rgba(178,138,67,.025); }
+.decor::before,.decor::after { content:"";position:absolute;background:rgba(178,138,67,.22); }
+.decor::before { width:1px;height:130%;left:50%;top:-15%;transform:rotate(38deg); }
+.decor::after { width:130%;height:1px;left:-15%;top:50%;transform:rotate(38deg); }
+@media (max-width:900px) {
+  .stage { min-height:calc(100vh - 175px); }
+  .slide { grid-template-columns:1fr  .8fr;gap:22px;padding:32px; }
+  .photo-card { min-height:310px;height:50vh; }
+  .price-slide { grid-template-columns:1fr .78fr; }
+  .budget-summary { padding:16px; }
+}
+@media (max-width:680px) {
+  .topbar { min-height:56px;padding:10px 14px; }
+  .brand { font-size:.64rem;letter-spacing:.08em; }
+  .quiet-btn { padding:9px 10px;font-size:.7rem; }
+  .counter { min-width:52px;font-size:.72rem; }
+  .stage-wrap { padding:10px 10px 12px;overflow:visible; }
+  .stage { min-height:calc(100dvh - 172px); }
+  .slide,.price-slide,.cover { grid-template-columns:1fr;align-content:start;gap:20px;padding:27px 23px 24px;overflow-y:auto; }
+  .slide.active { position:relative; }
+  .title { font-size:clamp(2.5rem,12vw,4.1rem); }
+  .cover .title { font-size:clamp(3.5rem,16vw,5.4rem); }
+  .photo-card,.cover .photo-card { height:34vh;min-height:230px; }
+  .cover .photo-card { min-height:240px; }
+  .copy { padding-top:5px; }
+  .budget-wrap { max-height:44vh; }
+  .budget-table { font-size:.7rem; }
+  .budget-table th,.budget-table td { padding:9px 5px; }
+  .budget-summary { order:2; }
+  .price-slide { grid-template-columns:1fr; }
+  .price-slide .photo-card { height:220px;min-height:220px; }
+  .timeline { justify-content:flex-start;padding-bottom:12px; }
+  .bottom-nav { padding:0 12px 14px; }
+  .keyboard-hint { display:none; }
+}
+@media print {
+  @page { size:A4 landscape; margin:10mm; }
+  body,html { background:#fff !important; }
+  body::before,.topbar,.timeline,.bottom-nav,.photo-upload,.status { display:none !important; }
+  .app,.stage-wrap,.stage { display:block;min-height:0;padding:0;overflow:visible; }
+  .slide,.slide.active {
+    display:grid !important;position:relative !important;inset:auto !important;
+    opacity:1 !important;visibility:visible !important;pointer-events:auto !important;
+    transform:none !important;box-shadow:none;border:1px solid #bbb;border-radius:0;
+    width:100%;height:185mm;min-height:185mm;margin:0 0 6mm;padding:12mm;
+    break-after:page;page-break-after:always;overflow:hidden;background:#fff !important;
+  }
+  .slide:last-child { break-after:auto;page-break-after:auto; }
+  .photo-card { height:125mm;min-height:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact; }
+  .photo-placeholder { font-size:9pt; }
+  .title { font-size:36pt; }
+  .cover .title { font-size:55pt; }
+  .budget-wrap { max-height:none;overflow:visible; }
+  .budget-table th { position:static; }
+  .entry { opacity:1 !important;transform:none !important;animation:none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important;animation-duration:.01ms !important;transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Atlante di viaggio · Giappone</div>
+    <div class="top-actions">
+      <button class="quiet-btn" id="printBtn" type="button" aria-label="Stampa o salva in PDF">Stampa / PDF</button>
+      <span class="counter" id="counter" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="stage-wrap">
+    <div class="stage" id="stage" aria-live="polite"></div>
+  </main>
+  <nav class="timeline" id="timeline" aria-label="Salta a una slide"></nav>
+  <footer class="bottom-nav">
+    <div class="nav-group">
+      <button class="nav-btn" id="prevBtn" type="button" aria-label="Slide precedente">←</button>
+      <span class="keyboard-hint">← → · rotella · swipe</span>
+    </div>
+    <div class="nav-group">
+      <button class="nav-btn" id="nextBtn" type="button" aria-label="Slide successiva">→</button>
+    </div>
+  </footer>
+</div>
+<div class="status" id="status" role="status"></div>
+<input id="photoPicker" type="file" accept="image/*" hidden>
+<script>
+"use strict";
+
+// Modifica qui i prezzi in euro. Inserisci sia il costo a persona sia il totale
+// per 4 persone, nelle rispettive proprietà. Lascia null finché il prezzo non è
+// verificato. "days" collega le spese ai giorni, così ogni slide mostra la quota
+// giornaliera ripartita; questi importi sono già inclusi nel totale del prospetto.
+const BUDGET_DATA = {
+  targetPerPerson: 2500,
+  travelers: 4,
+  items: [
+    { key:"airchina", label:"Voli Air China A/R Milano–Tokyo", category:"Voli", perPerson:null, total:null, days:[1,20] },
+    { key:"domesticOut", label:"Volo interno Osaka → Okinawa", category:"Voli interni", perPerson:null, total:null, days:[14] },
+    { key:"domesticReturn", label:"Volo interno Okinawa → Tokyo", category:"Voli interni", perPerson:null, total:null, days:[20] },
+    { key:"tokyoStay", label:"Alloggio Tokyo · 4 notti", category:"Alloggi", perPerson:null, total:null, days:[2,3,4,5] },
+    { key:"kyotoStay", label:"Alloggio Kyoto · 4 notti", category:"Alloggi", perPerson:null, total:null, days:[6,7,8,9] },
+    { key:"osakaStay", label:"Alloggio Osaka · 4 notti", category:"Alloggi", perPerson:null, total:null, days:[10,11,12,13] },
+    { key:"okinawaStay", label:"Alloggio Okinawa · 5 notti", category:"Alloggi", perPerson:null, total:null, days:[14,15,16,17,18] },
+    { key:"rail", label:"Shinkansen, treni e trasporti urbani", category:"Trasporti", perPerson:null, total:null, days:[2,3,4,5,6,7,8,9,10,11,12,13,14,20] },
+    { key:"okinawaCar", label:"Auto a noleggio, carburante e parcheggi", category:"Trasporti", perPerson:null, total:null, days:[14,15,16,17,18,19] },
+    { key:"ferry", label:"Traghetti / escursione Isole Kerama", category:"Trasporti", perPerson:null, total:null, days:[15] },
+    { key:"food", label:"Cibo e bevande (stima complessiva)", category:"Cibo", perPerson:null, total:null, days:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] },
+    { key:"entries", label:"Ingressi, templi e attività", category:"Ingressi", perPerson:null, total:null, days:[3,4,5,7,8,9,10,11,12,13,15,16,17,18] },
+    { key:"insurance", label:"Assicurazione viaggio / extra", category:"Extra", perPerson:null, total:null, days:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20] }
+  ]
+};
+
+// Itinerario dei 20 giorni. Aggiorna i testi, la città, l'alloggio o la foto
+// reale suggerita direttamente qui. Ogni giorno mostra la quota delle voci sopra.
+const DAYS_DATA = [
+  { date:"15 Luglio", city:"In volo", title:"Si parte da Milano", subtitle:"Un lungo viaggio verso est. Si decolla da Milano Malpensa con Air China, con scalo a Pechino.", morning:"Arrivo a Milano Malpensa (MXP), check-in e controlli.", afternoon:"Imbarco sul volo Air China con scalo a Pechino.", evening:"Cena a bordo e notte in volo.", stay:"Notte in volo", photo:"Foto reale: aereo Air China al gate di Milano Malpensa o dettaglio del tabellone partenze.", tone:"japan", costs:["airchina"] },
+  { date:"16 Luglio", city:"Tokyo", title:"Tokyo, primo incontro", subtitle:"Arrivo in città, check-in e una passeggiata lenta tra Ueno e Asakusa per prendere il ritmo.", morning:"Arrivo a Tokyo, trasferimento in città e check-in (inizio delle 4 notti).", afternoon:"Sistemazione e passeggiata rilassata nel quartiere di Ueno.", evening:"Asakusa al tramonto e prima cena con una ciotola di ramen.", stay:"Tokyo · notte 1 di 4", photo:"Foto reale: lanterne rosse di Senso-ji e vicolo di Nakamise-dori, Asakusa.", tone:"japan", costs:["tokyoStay","rail","food","insurance"] },
+  { date:"17 Luglio", city:"Tokyo", title:"Incroci, santuari e luci", subtitle:"Dalla foresta silenziosa di Meiji Jingu all'energia di Shibuya, Harajuku e Shinjuku.", morning:"Shibuya Crossing e visita al Santuario Meiji Jingu.", afternoon:"Harajuku: Takeshita Street e le boutique indipendenti di Cat Street.", evening:"Vista serale da Shinjuku; cena nei vicoli della zona.", stay:"Tokyo · notte 2 di 4", photo:"Foto reale: attraversamento di Shibuya con la folla e le insegne luminose.", tone:"japan", costs:["tokyoStay","rail","food","entries","insurance"] },
+  { date:"18 Luglio", city:"Tokyo", title:"La Tokyo di una volta", subtitle:"Yanaka conserva la trama della città popolare: botteghe, tetti bassi e vicoli da esplorare senza fretta.", morning:"Passeggiata a Yanaka, tra templi e cimitero alberato.", afternoon:"Yanaka Ginza e visita al Santuario Nezu.", evening:"Cena di quartiere e rientro tranquillo.", stay:"Tokyo · notte 3 di 4", photo:"Foto reale: botteghe e scala di Yanaka Ginza o torii del Santuario Nezu.", tone:"japan", costs:["tokyoStay","rail","food","entries","insurance"] },
+  { date:"19 Luglio", city:"Nikko", title:"Tra i cedri di Nikko", subtitle:"Una giornata tra il fasto del Toshogu e l'aria fresca del paesaggio montano.", morning:"Treno da Tokyo a Nikko; visita al Santuario Toshogu.", afternoon:"Scegliere l'area naturale: lago Chuzenji e Cascate Kegon oppure passeggiata a Kanmangafuchi.", evening:"Rientro a Tokyo e cena vicino all'alloggio.", stay:"Tokyo · notte 4 di 4", photo:"Foto reale: portale Yomeimon del Toshogu o sentiero tra i cedri di Nikko.", tone:"japan", costs:["tokyoStay","rail","food","entries","insurance"] },
+  { date:"20 Luglio", city:"Kyoto", title:"Verso Kyoto", subtitle:"Il treno veloce attraversa il Giappone centrale. Nel pomeriggio, la luce morbida di Higashiyama.", morning:"Check-out e Shinkansen da Tokyo a Kyoto.", afternoon:"Check-in a Kyoto (4 notti); passeggiata tra le vie di Higashiyama.", evening:"Gion e passeggiata lungo il fiume Kamogawa.", stay:"Kyoto · notte 1 di 4", photo:"Foto reale: vicoli tradizionali di Higashiyama con pagoda Yasaka sullo sfondo.", tone:"japan", costs:["kyotoStay","rail","food","insurance"] },
+  { date:"21 Luglio", city:"Kyoto", title:"Mille torii all'alba", subtitle:"Fushimi Inari prima del caldo e della folla, poi un pomeriggio nel complesso storico di Daigo-ji.", morning:"Partenza presto per Fushimi Inari Taisha; salita tra i torii rossi.", afternoon:"Visita a Daigo-ji e ai suoi giardini.", evening:"Cena in centro a Kyoto.", stay:"Kyoto · notte 2 di 4", photo:"Foto reale: corridoio di torii vermigli a Fushimi Inari Taisha.", tone:"japan", costs:["kyotoStay","rail","food","entries","insurance"] },
+  { date:"22 Luglio", city:"Kurama · Kibune", title:"Il sentiero della montagna", subtitle:"Un trekking nel verde tra Kurama e Kibune, con pranzo tradizionale sul torrente.", morning:"Treno per Kurama; visita al tempio e inizio del sentiero.", afternoon:"Trekking fino a Kibune e pranzo Kawadoko (da prenotare).", evening:"Rientro a Kyoto e serata libera.", stay:"Kyoto · notte 3 di 4", photo:"Foto reale: terrazza Kawadoko sul torrente Kibune o sentiero boschivo Kurama–Kibune.", tone:"japan", costs:["kyotoStay","rail","food","entries","insurance"] },
+  { date:"23 Luglio", city:"Kyoto", title:"Sapori e giardini nascosti", subtitle:"Il mercato al mattino, poi giardini e angoli di Arashiyama lontani dai percorsi più battuti.", morning:"Nishiki Market: colazione e assaggi delle specialità locali.", afternoon:"Quartieri storici e giardini; Arashiyama fuori dai percorsi principali.", evening:"Ultima sera a Kyoto, tra le strade di Pontocho e il Kamogawa.", stay:"Kyoto · notte 4 di 4", photo:"Foto reale: bancarelle di Nishiki Market o giardino di muschio ad Arashiyama.", tone:"japan", costs:["kyotoStay","rail","food","entries","insurance"] },
+  { date:"24 Luglio", city:"Nara · Osaka", title:"Cervi, templi e nuova base", subtitle:"Una sosta a Nara lungo il trasferimento verso Osaka: il grande Buddha, i cervi e Naramachi.", morning:"Check-out; trasferimento Kyoto–Nara e visita al parco dei cervi.", afternoon:"Todai-ji e passeggiata tra le case storiche di Naramachi.", evening:"Proseguimento per Osaka, check-in (4 notti) e cena.", stay:"Osaka · notte 1 di 4", photo:"Foto reale: cervi nel parco di Nara con il Todai-ji sullo sfondo.", tone:"japan", costs:["osakaStay","rail","food","entries","insurance"] },
+  { date:"25 Luglio", city:"Osaka", title:"Osaka, città di appetito", subtitle:"Castello al mattino, atmosfere rétro a Shinsekai e insegne di Dotonbori dopo il tramonto.", morning:"Visita al Castello di Osaka e al parco circostante.", afternoon:"Shinsekai: passeggiata e assaggio di kushikatsu.", evening:"Dotonbori: takoyaki, okonomiyaki e luci sul canale.", stay:"Osaka · notte 2 di 4", photo:"Foto reale: insegna Glico e canale di Dotonbori dopo il tramonto.", tone:"japan", costs:["osakaStay","rail","food","entries","insurance"] },
+  { date:"26 Luglio", city:"Uji", title:"Una giornata color matcha", subtitle:"La quiete di Uji, il tempio Byodoin e una pausa lungo il fiume: una deviazione perfetta da Osaka.", morning:"Treno per Uji e visita al tempio Byodoin.", afternoon:"Degustazione di matcha e passeggiata lungo il fiume Uji.", evening:"Rientro a Osaka e cena libera.", stay:"Osaka · notte 3 di 4", photo:"Foto reale: Byodoin riflesso nello stagno o una tazza di matcha a Uji.", tone:"japan", costs:["osakaStay","rail","food","entries","insurance"] },
+  { date:"27 Luglio", city:"Osaka", title:"Il gusto del quotidiano", subtitle:"Tra il mercato Kuromon, i quartieri locali e un pomeriggio senza programma.", morning:"Kuromon Ichiba Market per una colazione informale.", afternoon:"Esplorazione di quartieri locali e tempo libero; opzione USJ oppure Namba & Umeda.", evening:"Ultima sera a Osaka, scegliendo un izakaya di quartiere.", stay:"Osaka · notte 4 di 4", photo:"Foto reale: banchi e insegne di Kuromon Ichiba Market.", tone:"japan", costs:["osakaStay","rail","food","entries","insurance"] },
+  { date:"28 Luglio", city:"Naha · Okinawa", title:"Verso il mare turchese", subtitle:"Volo per Naha, ritiro dell'auto e check-in nella struttura con piscina: cinque notti sull'isola.", morning:"Volo Osaka–Okinawa Naha (OKA); ritiro dell'auto a noleggio.", afternoon:"Trasferimento e check-in nella struttura con piscina (5 notti).", evening:"Prima cena a Okinawa, tra sapori locali e aria di mare.", stay:"Okinawa · notte 1 di 5", photo:"Foto reale: mare turchese di Okinawa o piscina della struttura scelta.", tone:"okinawa", costs:["domesticOut","okinawaStay","okinawaCar","food","insurance"] },
+  { date:"29 Luglio", city:"Isole Kerama", title:"Il blu delle Kerama", subtitle:"Traghetto veloce verso Zamami o Tokashiki, per una giornata di mare e snorkeling.", morning:"Traghetto veloce dal porto di Naha verso Zamami o Tokashiki.", afternoon:"Snorkeling e tempo in spiaggia (controllare meteo e orari di ritorno).", evening:"Rientro a Naha e cena di pesce.", stay:"Okinawa · notte 2 di 5", photo:"Foto reale: acqua cristallina e barriera corallina delle Isole Kerama.", tone:"okinawa", costs:["okinawaStay","okinawaCar","ferry","food","entries","insurance"] },
+  { date:"30 Luglio", city:"Onna · Sesoko", title:"La costa, strada facendo", subtitle:"Scogliere e spiagge della costa ovest e nord: una giornata on the road da riempire di soste.", morning:"Partenza in auto lungo la costa ovest; sosta a Capo Manzamo.", afternoon:"Spiagge di Onna o Sesoko, secondo meteo e condizioni del mare.", evening:"Tramonto sulla costa e cena a base di pesce o cucina locale.", stay:"Okinawa · notte 3 di 5", photo:"Foto reale: scogliera di Capo Manzamo o spiaggia di Sesoko al tramonto.", tone:"okinawa", costs:["okinawaStay","okinawaCar","food","entries","insurance"] },
+  { date:"31 Luglio", city:"Motobu · Kouri", title:"La penisola di Motobu", subtitle:"Spiagge chiare, ponti sospesi sul mare e una ciotola di Okinawa Soba.", morning:"Esplorazione della penisola di Motobu e sosta a Emerald Beach.", afternoon:"Attraversamento del ponte e visita all'Isola di Kouri.", evening:"Cena con Okinawa Soba e rientro alla struttura.", stay:"Okinawa · notte 4 di 5", photo:"Foto reale: Emerald Beach o il ponte Kouri attraversato dal mare.", tone:"okinawa", costs:["okinawaStay","okinawaCar","food","entries","insurance"] },
+  { date:"1 Agosto", city:"Naha · Okinawa", title:"Un giorno tutto vostro", subtitle:"Scegliete il ritmo: calette del sud per una giornata lenta oppure storia e vita urbana a Naha.", morning:"Relax in struttura o visita alle calette della costa meridionale.", afternoon:"Opzione culturale: Castello di Shuri e dintorni.", evening:"Passeggiata e cena su Kokusai-dori, nel cuore di Naha.", stay:"Okinawa · notte 5 di 5", photo:"Foto reale: Castello di Shuri o insegne di Kokusai-dori in serata.", tone:"okinawa", costs:["okinawaStay","okinawaCar","food","entries","insurance"] },
+  { date:"2 Agosto", city:"Naha", title:"L'ultima mattina sul mare", subtitle:"Una mattina libera, poi riconsegna dell'auto e trasferimento all'aeroporto di Naha.", morning:"Colazione tranquilla e ultime ore libere a Okinawa.", afternoon:"Riconsegna dell'auto e trasferimento verso l'aeroporto di Naha.", evening:"Controllo dei documenti e preparativi per il volo del giorno dopo.", stay:"Nessun pernottamento previsto · verificare orari del volo", photo:"Foto reale: strada costiera di Okinawa o dettaglio della valigia pronta per la partenza.", tone:"okinawa", costs:["okinawaCar","food","insurance"] },
+  { date:"3 Agosto", city:"In rientro", title:"Di nuovo verso casa", subtitle:"Volo Naha–Tokyo e coincidenza diretta con Air China per Milano Malpensa. Nessun pernottamento a Tokyo.", morning:"Volo interno Naha (OKA) → Tokyo: pianificare una coincidenza adeguata.", afternoon:"Coincidenza diretta con Air China Tokyo → Milano Malpensa (MXP).", evening:"Rientro in giornata; nessuna notte a Tokyo.", stay:"In volo · nessun pernottamento a Tokyo", photo:"Foto reale: finestrino dell'aereo al tramonto o tabellone partenze OKA.", tone:"japan", costs:["airchina","domesticReturn","rail","insurance"] }
+];
+
+const STORAGE_KEY = "giappone-trip-photos-v1";
+const stage = document.getElementById("stage");
+const timeline = document.getElementById("timeline");
+const counter = document.getElementById("counter");
+const statusEl = document.getElementById("status");
+const picker = document.getElementById("photoPicker");
+let current = 0;
+let touchStartX = 0;
+let wheelLock = false;
+let statusTimer;
+let savedPhotos = {};
+try {
+  savedPhotos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  if (!savedPhotos || typeof savedPhotos !== "object" || Array.isArray(savedPhotos)) savedPhotos = {};
+} catch (error) {
+  savedPhotos = {};
+}
+
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+const euro = value => Number.isFinite(value)
+  ? new Intl.NumberFormat("it-IT", {style:"currency",currency:"EUR",minimumFractionDigits:0,maximumFractionDigits:2}).format(value)
+  : "Da inserire";
+const byKey = Object.fromEntries(BUDGET_DATA.items.map(item => [item.key,item]));
+const itemAmount = (item, field) => Number.isFinite(item[field]) ? item[field] : null;
+const sumField = field => BUDGET_DATA.items.reduce((sum,item) => sum + (itemAmount(item,field) ?? 0),0);
+const hasAmounts = field => BUDGET_DATA.items.some(item => itemAmount(item,field) !== null);
+const getDayCost = dayNumber => DAYS_DATA[dayNumber - 1].costs.reduce((sum,key) => {
+  const item = byKey[key];
+  if (!item || !item.days.length) return sum;
+  return sum + (itemAmount(item,"perPerson") ?? 0) / item.days.length;
+},0);
+const getDayGroupCost = dayNumber => DAYS_DATA[dayNumber - 1].costs.reduce((sum,key) => {
+  const item = byKey[key];
+  if (!item || !item.days.length) return sum;
+  return sum + (itemAmount(item,"total") ?? 0) / item.days.length;
+},0);
+
+function photoPanel(prompt, index) {
+  const photo = savedPhotos[index];
+  const background = photo ? `style="background-image:url('${photo}')"` : "";
+  return `<div class="photo-card ${photo ? "has-photo" : ""}" data-photo-index="${index}" ${background}>
+    <div class="photo-upload"><label class="upload-label" for="upload-${index}">＋ Aggiungi foto</label><input id="upload-${index}" type="file" accept="image/*" data-upload-index="${index}"></div>
+    <div class="photo-placeholder"><span class="photo-symbol" aria-hidden="true">◉</span><div class="photo-prompt">${escapeHTML(prompt)}</div></div>
+    <div class="photo-caption">${photo ? "Foto locale · salvata in questo browser" : "Cornice fotografica · nessuna immagine esterna"}</div>
+  </div>`;
+}
+
+function coverSlide() {
+  return `<section class="slide cover" data-tone="japan" aria-label="Copertina">
+    <div class="decor" aria-hidden="true"></div>
+    <div class="copy">
+      <div class="cover-stamp entry">旅<br>20 GIORNI</div>
+      <p class="eyebrow entry">Un atlante in 20 giorni · 4 viaggiatori</p>
+      <h1 class="title entry">Giappone,<br>da vicino.</h1>
+      <p class="subtitle entry">Dalle strade di Tokyo ai sentieri di Kyoto, fino al blu di Okinawa. Un viaggio da attraversare insieme.</p>
+      <div class="rule entry"></div>
+      <div class="day-meta entry"><span class="pill">15 Luglio — 3 Agosto</span><span class="pill">4 persone</span></div>
+      <button class="primary-btn entry" type="button" data-start>Avvia il viaggio&nbsp; →</button>
+    </div>
+    ${photoPanel("Foto reale da inserire: panorama del Giappone al tramonto, senza testo sovrapposto.",0)}
+  </section>`;
+}
+
+function priceSlide() {
+  const groups = [];
+  for (const item of BUDGET_DATA.items) {
+    let group = groups.find(entry => entry.category === item.category);
+    if (!group) { group = {category:item.category,items:[]}; groups.push(group); }
+    group.items.push(item);
+  }
+  const rows = groups.map(group => {
+    const pp = group.items.reduce((sum,item) => sum + (itemAmount(item,"perPerson") ?? 0),0);
+    const total = group.items.reduce((sum,item) => sum + (itemAmount(item,"total") ?? 0),0);
+    const ppSet = group.items.some(item => itemAmount(item,"perPerson") !== null);
+    const totalSet = group.items.some(item => itemAmount(item,"total") !== null);
+    return `<tr><td>${escapeHTML(group.category)}</td><td>${ppSet ? euro(pp) : "Da inserire"}</td><td>${totalSet ? euro(total) : "Da inserire"}</td></tr>
+      ${group.items.map(item => `<tr class="subrow"><td>↳ ${escapeHTML(item.label)}</td><td>${euro(itemAmount(item,"perPerson"))}</td><td>${euro(itemAmount(item,"total"))}</td></tr>`).join("")}`;
+  }).join("");
+  const totalPP = sumField("perPerson"), totalGroup = sumField("total"), target = BUDGET_DATA.targetPerPerson;
+  const completePP = BUDGET_DATA.items.every(item => itemAmount(item,"perPerson") !== null);
+  const completeTotal = BUDGET_DATA.items.every(item => itemAmount(item,"total") !== null);
+  const margin = completePP ? target - totalPP : null;
+  const percent = completePP ? Math.max(0,Math.min(100,totalPP/target*100)) : 0;
+  const marginLabel = margin === null ? "Completa i prezzi" : margin >= 0 ? `Avanzo ${euro(margin)}` : `Sforamento ${euro(Math.abs(margin))}`;
+  return `<section class="slide price-slide" data-tone="japan" aria-label="Prospetto prezzi">
+    <div class="copy">
+      <p class="eyebrow entry">Il quadro economico · 4 persone</p>
+      <h2 class="title entry">Il viaggio,<br>voce per voce.</h2>
+      <p class="subtitle entry">Inserisci i prezzi verificati in <code>BUDGET_DATA</code>. Le due colonne restano modificabili in modo indipendente.</p>
+      <div class="budget-wrap entry">
+        <table class="budget-table">
+          <thead><tr><th>Voce di spesa</th><th>A persona</th><th>Totale × 4</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><td>Totale complessivo</td><td>${completePP ? euro(totalPP) : "Completa i prezzi"}</td><td>${completeTotal ? euro(totalGroup) : "Completa i prezzi"}</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="budget-note entry">Le stime giornaliere ripartiscono queste voci sui giorni associati e non si sommano di nuovo al totale.</p>
+    </div>
+    <aside class="budget-summary entry">
+      <span class="summary-label">Totale a persona</span>
+      <div class="big-number">${completePP ? euro(totalPP) : "—"}</div>
+      <h3>Target ${euro(target)}</h3>
+      <div class="target-meter" aria-label="Quota del budget target"><span style="width:${percent}%"></span></div>
+      <div class="summary-line"><span>Margine sul target</span><strong>${marginLabel}</strong></div>
+      <div class="summary-line"><span>Totale per ${BUDGET_DATA.travelers}</span><strong>${completeTotal ? euro(totalGroup) : "Completa i prezzi"}</strong></div>
+      ${photoPanel("Foto reale da inserire: dettaglio di un taccuino di viaggio o ricevute, senza dati personali.",1)}
+    </aside>
+  </section>`;
+}
+
+function daySlide(day,index) {
+  const n = index + 1;
+  const pp = getDayCost(n);
+  const total = getDayGroupCost(n);
+  const hasDayPP = day.costs.length > 0 && day.costs.every(key => itemAmount(byKey[key],"perPerson") !== null);
+  const hasDayTotal = day.costs.length > 0 && day.costs.every(key => itemAmount(byKey[key],"total") !== null);
+  return `<section class="slide" data-tone="${day.tone}" aria-label="Giorno ${n}, ${escapeHTML(day.date)}">
+    <div class="copy">
+      <p class="eyebrow entry">Giorno ${String(n).padStart(2,"0")} · ${escapeHTML(day.city)}</p>
+      <h2 class="title entry">${escapeHTML(day.title)}</h2>
+      <p class="subtitle entry">${escapeHTML(day.subtitle)}</p>
+      <div class="activity-grid">
+        <article class="activity entry"><h3>Mattina</h3><p>${escapeHTML(day.morning)}</p></article>
+        <article class="activity entry"><h3>Pomeriggio</h3><p>${escapeHTML(day.afternoon)}</p></article>
+        <article class="activity entry"><h3>Sera</h3><p>${escapeHTML(day.evening)}</p></article>
+        <article class="activity entry"><h3>Data</h3><p>${escapeHTML(day.date)}</p></article>
+      </div>
+      <div class="stay-box entry"><strong>Alloggio</strong><span>${escapeHTML(day.stay)}</span></div>
+      <div class="cost-strip entry">
+        <div class="cost-chip"><span>Costo · a persona</span><strong>${hasDayPP ? euro(pp) : "Da inserire"}</strong></div>
+        <div class="cost-chip"><span>Costo · 4 persone</span><strong>${hasDayTotal ? euro(total) : "Da inserire"}</strong></div>
+      </div>
+    </div>
+    ${photoPanel(day.photo,n+1)}
+  </section>`;
+}
+
+function render() {
+  stage.innerHTML = [coverSlide(),priceSlide(),...DAYS_DATA.map(daySlide)].join("");
+  timeline.innerHTML = Array.from({length:22},(_,index) => {
+    const label = index === 0 ? "Copertina" : index === 1 ? "Prezzi" : `Giorno ${index-1}: ${DAYS_DATA[index-2].date}`;
+    const tone = index >= 15 && index <= 19 ? "okinawa" : "japan";
+    return `<button type="button" data-go="${index}" data-tone="${index >= 15 && index <= 20 ? "okinawa" : tone}" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}">${index < 2 ? (index===0?"⌂":"€") : index-1}</button>`;
+  }).join("");
+  showSlide(0,false);
+}
+
+function showSlide(index,animate=true) {
+  const next = Math.max(0,Math.min(index,stage.children.length-1));
+  if (next === current && stage.querySelector(".active")) return;
+  const prior = stage.querySelector(".active");
+  if (prior) {
+    prior.classList.remove("active");
+    prior.classList.add(next > current ? "exit-left" : "exit-right");
+  }
+  current = next;
+  const slide = stage.children[current];
+  if (!slide) return;
+  slide.classList.remove("exit-left","exit-right");
+  slide.classList.add("active");
+  slide.setAttribute("aria-hidden","false");
+  [...stage.children].forEach((el,i) => { if(i!==current) el.setAttribute("aria-hidden","true"); });
+  counter.innerHTML = `<strong>${String(current+1).padStart(2,"0")}</strong> / ${stage.children.length}`;
+  document.getElementById("prevBtn").disabled = current === 0;
+  document.getElementById("nextBtn").disabled = current === stage.children.length-1;
+  timeline.querySelectorAll("button").forEach((button,i) => {
+    if (i===current) button.setAttribute("aria-current","step");
+    else button.removeAttribute("aria-current");
+  });
+  if (animate) slide.scrollTop = 0;
+  attachUploadHandlers(slide);
+}
+
+function notify(message) {
+  statusEl.textContent = message;
+  statusEl.classList.add("show");
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => statusEl.classList.remove("show"),3200);
+}
+
+function attachUploadHandlers(slide) {
+  slide.querySelectorAll("[data-upload-index]").forEach(input => {
+    if (input.dataset.bound === "true") return;
+    input.dataset.bound = "true";
+    input.addEventListener("change",event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { notify("Seleziona un file immagine."); return; }
+      if (file.size > 2 * 1024 * 1024) { notify("Immagine troppo grande: scegli un file fino a 2 MB."); return; }
+      const reader = new FileReader();
+      reader.onerror = () => notify("Non è stato possibile leggere questa immagine.");
+      reader.onload = () => {
+        const index = Number(event.target.dataset.uploadIndex);
+        const image = new Image();
+        image.onerror = () => notify("Il file selezionato non è un'immagine leggibile.");
+        image.onload = () => {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1,1400 / Math.max(image.width,image.height));
+          canvas.width = Math.round(image.width*scale);
+          canvas.height = Math.round(image.height*scale);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) { notify("Il browser non può elaborare questa immagine."); return; }
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          const data = canvas.toDataURL("image/jpeg",.82);
+          try {
+            savedPhotos[index] = data;
+            localStorage.setItem(STORAGE_KEY,JSON.stringify(savedPhotos));
+            const card = stage.querySelector(`[data-photo-index="${index}"]`);
+            if (card) {
+              card.classList.add("has-photo");
+              card.style.backgroundImage = `url("${data}")`;
+              const caption = card.querySelector(".photo-caption");
+              if (caption) caption.textContent = "Foto locale · salvata in questo browser";
+            }
+            notify("Foto salvata in questo browser. Non viene inviata online.");
+          } catch (error) {
+            delete savedPhotos[index];
+            notify("Spazio locale insufficiente: riduci la foto o rimuovine una precedente.");
+          }
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    },{once:true});
+  });
+}
+
+document.getElementById("prevBtn").addEventListener("click",() => showSlide(current-1));
+document.getElementById("nextBtn").addEventListener("click",() => showSlide(current+1));
+document.getElementById("printBtn").addEventListener("click",() => window.print());
+timeline.addEventListener("click",event => {
+  const button = event.target.closest("[data-go]");
+  if (button) showSlide(Number(button.dataset.go));
+});
+stage.addEventListener("click",event => {
+  if (event.target.closest("[data-start]")) showSlide(1);
+});
+document.addEventListener("keydown",event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (["ArrowRight","PageDown"," "].includes(event.key)) { event.preventDefault();showSlide(current+1); }
+  if (["ArrowLeft","PageUp"].includes(event.key)) { event.preventDefault();showSlide(current-1); }
+  if (event.key === "Home") { event.preventDefault();showSlide(0); }
+  if (event.key === "End") { event.preventDefault();showSlide(stage.children.length-1); }
+});
+stage.addEventListener("touchstart",event => { touchStartX = event.changedTouches[0].clientX; },{passive:true});
+stage.addEventListener("touchend",event => {
+  const delta = event.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(delta)>55) showSlide(current + (delta<0 ? 1 : -1));
+},{passive:true});
+stage.addEventListener("wheel",event => {
+  if (wheelLock || Math.abs(event.deltaY)<20) return;
+  wheelLock = true;
+  showSlide(current + (event.deltaY>0 ? 1 : -1));
+  setTimeout(() => { wheelLock = false; },850);
+},{passive:true});
+stage.addEventListener("pointermove",event => {
+  const card = event.target.closest(".photo-card,.activity,.budget-summary");
+  if (!card || event.pointerType === "touch") return;
+  const rect = card.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - .5;
+  const y = (event.clientY - rect.top) / rect.height - .5;
+  const tilt = card.classList.contains("photo-card") ? 7 : 3;
+  card.style.transform = `perspective(900px) rotateX(${-y*tilt}deg) rotateY(${x*tilt}deg) translateZ(4px)`;
+});
+stage.addEventListener("pointerleave",event => {
+  const card = event.target.closest(".photo-card,.activity,.budget-summary");
+  if (card) card.style.transform = "";
+},true);
+render();
+</script>
+</body>
+</html>
